@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Jan Lönnqvist · Graphic Producer · Nestlé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #ffffff;
+    --blue: #005695;
+    --blue-light: #0072c6;
+    --text: #1a1a1a;
+    --text-dim: rgba(0,0,0,0.65);
+    --text-muted: rgba(0,0,0,0.35);
+    --border: rgba(0,0,0,0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+    -webkit-font-smoothing: antialiased;
+}
+
+#scroll-spacer { height: 1400vh; }
+
+#webgl {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+/* Custom cursor */
+.cursor {
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--blue);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, background 0.3s, border-color 0.3s;
+}
+
+.cursor.hover {
+    width: 64px;
+    height: 64px;
+    background: rgba(0, 86, 149, 0.06);
+    border-color: var(--blue-light);
+}
+
+.cursor-dot {
+    position: fixed;
+    width: 5px;
+    height: 5px;
+    background: var(--blue);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+}
+
+/* Loader */
+#loader {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    transition: opacity 0.8s ease, visibility 0.8s;
+}
+
+#loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.loader-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--blue);
+    animation: loaderPulse 1.5s ease-in-out infinite;
+}
+
+.loader-bar {
+    width: 120px;
+    height: 2px;
+    background: rgba(0,86,149,0.15);
+    border-radius: 1px;
+    overflow: hidden;
+}
+
+.loader-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--blue);
+    animation: loaderFill 1.8s ease-in-out forwards;
+}
+
+@keyframes loaderPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+@keyframes loaderFill { to { width: 100%; } }
+
+/* Tech frame — HUD corners */
+.tech-frame {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+}
+
+.corner {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    border-color: rgba(0,86,149,0.25);
+    border-style: solid;
+}
+
+.corner-tl { top: 20px; left: 20px; border-width: 2px 0 0 2px; }
+.corner-tr { top: 20px; right: 20px; border-width: 2px 2px 0 0; }
+.corner-bl { bottom: 20px; left: 20px; border-width: 0 0 2px 2px; }
+.corner-br { bottom: 20px; right: 20px; border-width: 0 2px 2px 0; }
+
+.scan-line {
+    position: absolute;
+    left: 68px;
+    right: 68px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,86,149,0.08), transparent);
+    animation: scanMove 6s linear infinite;
+}
+
+@keyframes scanMove {
+    0% { top: 20px; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: calc(100% - 20px); opacity: 0; }
+}
+
+/* Data sparkles */
+#sparkle-container {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.data-sparkle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--blue);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.08s;
+}
+
+.data-sparkle.on {
+    opacity: 1;
+    box-shadow: 0 0 6px 3px rgba(0,86,149,0.4), 0 0 20px 10px rgba(0,86,149,0.1);
+}
+
+/* Navigation */
+nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 28px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+}
+
+.nav-logo {
+    display: flex;
+    align-items: center;
+}
+
+.nav-logo svg {
+    height: 40px;
+    width: auto;
+}
+
+.nav-links {
+    display: flex;
+    gap: 36px;
+}
+
+.nav-links a {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    cursor: none;
+}
+
+.nav-links a:hover { color: var(--blue); }
+
+/* Content zones */
+.zone {
+    position: fixed;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.zone.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Hero */
+.zone-hero {
+    bottom: 14vh;
+    left: 6vw;
+    max-width: 600px;
+    transform: translateY(40px);
+}
+
+.zone-hero.active { transform: translateY(0); }
+
+.hero-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.hero-label::before {
+    content: '';
+    width: 36px;
+    height: 1.5px;
+    background: var(--blue);
+}
+
+.hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(56px, 10vw, 110px);
+    font-weight: 800;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    margin-bottom: 24px;
+}
+
+.hero-name .outline {
+    -webkit-text-stroke: 1.5px var(--blue);
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-role {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text-dim);
+    line-height: 1.7;
+    max-width: 440px;
+}
+
+.hero-role strong {
+    color: #000;
+    font-weight: 600;
+}
+
+/* Side zones */
+.zone-side {
+    top: 50%;
+    max-width: 440px;
+    transform: translateY(-50%);
+}
+
+.zone-side.left {
+    left: 6vw;
+    transform: translateY(-50%) translateX(-60px);
+}
+
+.zone-side.left.active {
+    transform: translateY(-50%) translateX(0);
+}
+
+.zone-side.right {
+    right: 6vw;
+    text-align: right;
+    transform: translateY(-50%) translateX(60px);
+}
+
+.zone-side.right.active {
+    transform: translateY(-50%) translateX(0);
+}
+
+.zone-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.zone-side.right .zone-label { justify-content: flex-end; }
+
+.zone-label::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+}
+
+.zone-label.blue { color: var(--blue); }
+.zone-label.blue::before { background: var(--blue); }
+.zone-label.light { color: var(--blue-light); }
+.zone-label.light::before { background: var(--blue-light); }
+.zone-label.grad {
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.zone-label.grad::before { background: linear-gradient(90deg, var(--blue), var(--blue-light)); }
+
+.zone-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+}
+
+.zone-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-dim);
+    line-height: 1.8;
+}
+
+.zone-text .hl { color: #000; font-weight: 600; }
+
+.zone-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+}
+
+.zone-side.right .zone-tags { justify-content: flex-end; }
+
+.tag {
+    padding: 8px 16px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    transition: all 0.3s;
+}
+
+.tag:hover { border-color: var(--blue); color: var(--blue); }
+.tag.blue { border-color: rgba(0,86,149,0.25); color: var(--blue); }
+.tag.light { border-color: rgba(0,114,198,0.25); color: var(--blue-light); }
+
+.zone-period {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+}
+
+/* CTA zone */
+.zone-cta {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) translateY(40px);
+    text-align: center;
+    max-width: 560px;
+}
+
+.zone-cta.active {
+    transform: translate(-50%, -50%) translateY(0);
+}
+
+.cta-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 16px;
+}
+
+.cta-title .grad {
+    background: linear-gradient(135deg, var(--blue), var(--blue-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.cta-text {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 36px;
+}
+
+.cta-buttons { display: flex; gap: 14px; justify-content: center; }
+
+.btn {
+    padding: 15px 32px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.3s;
+    cursor: none;
+}
+
+.btn-primary {
+    background: var(--blue);
+    color: white;
+    border: none;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0, 86, 149, 0.25);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+
+/* Progress bar */
+.progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: var(--blue);
+    z-index: 101;
+    width: 0%;
+    transition: width 0.1s;
+}
+
+/* Zone marker */
+.zone-marker {
+    position: fixed;
+    right: 48px;
+    bottom: 48px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    z-index: 100;
+}
+
+.zone-marker .num {
+    color: var(--blue);
+    margin-right: 10px;
+    font-weight: 600;
+}
+
+/* Scroll hint */
+.scroll-hint {
+    position: fixed;
+    bottom: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    z-index: 100;
+    opacity: 1;
+    transition: opacity 0.5s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.scroll-hint.hidden { opacity: 0; }
+
+.scroll-line {
+    width: 1px;
+    height: 32px;
+    background: linear-gradient(to bottom, var(--blue), transparent);
+    animation: scrollPulse 2s infinite;
+}
+
+@keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+    50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    body { cursor: auto; }
+    .cursor, .cursor-dot { display: none; }
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .zone-hero { left: 5vw; right: 5vw; bottom: 10vh; }
+    .zone-side { max-width: 85vw; }
+    .zone-side.left { left: 5vw; }
+    .zone-side.right { right: 5vw; }
+    .zone-marker { right: 24px; bottom: 24px; }
+    .cta-buttons { flex-direction: column; align-items: center; }
+    .corner { width: 32px; height: 32px; }
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="loader-text">Nestlé</div>
+    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- Tech frame -->
+<div class="tech-frame">
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+    <div class="scan-line"></div>
+</div>
+
+<!-- Data sparkles -->
+<div id="sparkle-container"></div>
+
+<canvas id="webgl"></canvas>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav>
+    <div class="nav-logo"><svg viewBox="4 36 188 112" fill="#005695" xmlns="http://www.w3.org/2000/svg"><path d="M80.325 64.456c.773 0 1.396-.628 1.396-1.4a1.398 1.398 0 1 0-2.795 0c0 .772.622 1.4 1.399 1.4z"/><path d="M97.223 93.145c2.076 0 3.473-.28 4.598-.695 1.119-.416 1.979-.917 2.605-1.43.594-.486.971-.979 1.605-1.303.559-.289 1.346-.357 2.229-.357 1.268 0 2.695.392 3.738.966l.15-1.941c-.695-.343-3.145-1.202-5.273-1.202-2.418 0-3.332.652-4.225 1.458-1.039.942-2.352 2.062-5.902 2.062-.946 0-3.216-.256-4.138-.256-.56 0-.99.14-.99.14.169.531.531 1.994.531 1.994.85.106 2.333.564 5.072.564z"/><path d="M86.309 87.389c.719 0 2.81.319 5.225.551 1.372.129 2.84.231 4.226.231 2.713 0 5.684-1.29 8.311-2.637l-.514-1.869c-1.227.672-3.562 1.419-5.508 1.729-.479.078-1.87.097-2.266.034-.656-.102-1.443-.338-2.289-.492-1.188-.223-2.486-.276-3.255-.31-.849-.038-2.371.106-3.119.155-2.748.164-4.564.811-6.302 1.984-.878.594-1.999 1.564-2.864 2.738.445.033 1.714.387 1.714.387 1.874-1.594 4.69-2.501 6.641-2.501z"/><path d="M53.195 88.292c1.338 0 1.875.434 2.613.878.517.319.923.671 1.309 1.02.826.738.59 1.415-.058 1.926-.333.265-.618.584-1.458 1.13-.405.267-1.105.696-1.583.898-.841.348-1.207.387-1.512.387-.309 0-.801-.048-1.077-.323l-2.139 1.308c.642.501 1.371.671 2.598.671 1.386 0 2.492-.299 3.858-.834 1.771-.701 3.762-2.078 4.423-2.455 1.353-.773 2.719-1.275 4.182-1.275 1.289 0 2.742.763 4.37 1.541 1.922.922 4.269 1.825 6.427 1.825 1.294 0 2.743-.189 4.26-.498 2.694-.55 5.591-1.458 8.426-2.419l-.921-1.655c-.691.255-3.058.921-5.603 1.487-2.11.463-4.25.882-5.36.882-.907 0-1.975-.066-2.931-.361-1.623-.488-3.081-1-3.081-2.304 0-.902.386-1.54 1.478-1.979 1.767-.71 4.52-.666 5.968-.666.271-.29 1.367-1.608 1.367-1.608a18.146 18.146 0 0 0-3.525-.357c-1.815 0-3.492.232-4.882.816-1.289.542-2.303 1.324-3.037 2.381-.295.42-.599.82-1.042.82-.735 0-2.01-.599-3.342-.599-.58 0-1.072.12-1.584.12-1.348 0-3.105-.98-4.67-1.815-.985-.526-1.999-1.019-3.177-1.019-.488 0-1.158.121-1.753.372-1.144.478-2.304 1.251-2.888 1.738l1.048.72c.611-.319 1.723-.753 3.296-.753z"/><path d="M147.803 103.324c-5.037-4.248-9.91-8.896-13.346-12.696-5.934-6.552-14.018-19.055-16.779-26.13-1.02-2.603-3.125-1.719-2.047.928 2.607 6.394 8.619 15.796 14.896 23.547-1.463-.648-3.277-1.518-4.258-1.951-.334.546-1.16 1.627-2.01 2.515-.984 1.024-1.998 1.854-2.312 2.144-.691.643-1.197.691-1.662-.023-.211-.339-.66-.946-.893-2l-1.334-1.689c-.715-.898-4.064-5.48-5.09-7.021-1.023-1.535-2.35-3.178-4.5-3.178-2.66 0-3.578 2.946-3.785 5.635l1.766-.768c.412-1.666 1.229-2.535 2.02-2.535.564 0 1.256.821 1.256 1.434-.256.72-.721 2.207-.947 3.356l1.74.59c0-.846.355-2.382.844-3.178 0 0 .482.41.662.744.115.216.975 1.53 1.971 3.278.889 1.56 1.877 3.487 2.785 5.022.439.739.943 1.401 1.279 1.922.449.687.852 1.168 1.279 1.411.4.221.832.227 1.18.227 1.125 0 1.641-.373 2.404-1.023 1.43-1.233 2.662-2.946 3.936-4.482l3.004 1.356a98.607 98.607 0 0 0 3.516 1.589c2.561 2.908 5.428 5.757 8.436 8.466l2.043 1.801c.557.482 1.115.955 1.682 1.424l2.264-.715z"/><path d="M159.078 102.451c-5.145-11.262-11.924-25.112-17.723-33.596l-1.354-1.903c-1.936-2.611-4.031-4.776-6.084-6.876l-1.594-1.569c-4.018-3.893-8.527-7.785-11.963-10.558-3.031-2.442-5.186-8.074-12.129-8.074-6.258 0-8.398 4.254-9.098 6.747-.465 1.636-.666 2.201-1.102 2.815l-3.975 4.733 4.689-.377-2.376 3.945c1.362-.284 9.585-1.936 11.276.72 2.053 3.212.652 6.698 4.49 14.005l1.66 2.888c1.91 3.072 4.172 6.089 6.182 8.47l-1.922 4.148 1.334 1.689 2.988-6.301c-1.525-1.362-6.09-7.5-7.977-10.914-4.289-7.765-2.604-11.759-5.221-15.318-2.424-3.303-9.357-1.743-9.357-1.743l2.557-3.587-4.426.54L100 49.873c.436-.637.537-1.023.715-1.638.869-3.152 3.148-6.277 7.475-6.277 5.254 0 6.756 4.033 10.408 7.244 3.697 3.255 11.449 9.513 18.541 17.606 5.719 6.524 13.049 21.692 18.68 33.664-6.156-3-16.582-13.314-20.949-21.041l-2.061-.241c4.689 8.895 14.752 19.252 24.705 24.891l1.564-1.63z"/><path d="M144.822 65.272c1.641-1.179 3.584-2.14 5.631-2.917 1.26 1.526 4.23 2.863 6.586 3.177l-.377 2.493c-2.613-1.319-7.232-2.662-11.84-2.753l-2.066 1.776c6.252.116 10.232 1.382 15.385 3.55l1.023-6.582c-2.043-.28-5.264-.864-6.379-2.448 4.713-1.435 9.604-1.976 12.492-1.936v-8.109c-1.289.754-2.912 1.459-4.443 1.933-1.873.574-3.576.826-4.045 0-.518-.908 2.066-2.526 4.729-3.941l-5.994-4.979c-.908 1.222-2.971 4.641-5.074 6.9-1.494 1.604-3.033 2.656-3.912 2-.461-.348-.479-1.352-.098-2.617.729-2.43 2.646-5.805 3.814-7.292l-8.285-.783c0 3.386-1.59 7.114-3.547 10.127-1.688 2.593-4.137 4.478-6.098 5.636l1.594 1.569c2.424-1.685 4.785-3.747 6.611-6.684 1.469-2.361 2.834-5.215 3.346-8.557l2.869.333c-1.193 2.187-2.541 5.583-2.643 7.804.072 1.511.363 1.781 1.141 2.356 1.439 1.077 3.221.353 4.92-1.101 1.873-1.599 3.715-4.279 5.584-6.704l2.422 2.02c-3.07 1.892-3.939 3.916-3.002 5.258.365.521 1.154.913 2.133.942.971.024 2.121-.262 3.377-.561.883-.213 1.84-.521 2.723-.792v3.226c-6.977.498-18.885 3.322-23.396 9.334l1.354 1.903c.391-.642.863-1.242 1.4-1.807l2.065-1.774z"/><path d="M53.587 49.423l.937.704c2.454-1.999 5.322-5.635 6.94-9.059l-.836-.594c-1.565 1.435-5.298 6.113-7.041 8.949z"/><path d="M52.148 47.235c-1.376-4.857 2.153-7.765 5.838-7.495 1.382-2.661 3.549-3.192 5.853-1.811 2.144 1.29 1.965 4.568.178 6.104.638 2.921-1.955 7.084-5.982 6.877.478 4.032-4.468 6.326-7.466 3.693-2.492-2.186-1.971-5.827 1.579-7.368zm-1.705-.743c-1.279.28-1.946.922-2.516 2.309.382-3.154-1.714-6.177-5.167-5.945.338-5.635-5.244-8.991-10.18-6.248-2.916-2.497-6.176-1.99-8.137.333-1.874 2.221-1.811 5.968 1.976 7.968-.957 3.892 2.608 7.76 6.799 6.861.241 1.198 1.12 1.84 2.279 2.318-1.743.102-2.458 1.835-2.458 1.835-5.558-1.424-8.426 2.27-8.519 6.147-4.056 1.232-5.191 6.302-2.085 9.263 3.211 3.071 7.041 1.811 8.711-1.329 3.583 1.362 7.418-.85 7.518-4.809 3.994.376 5.525-2.772 5.153-6.089l-1.266-.102c-.545 3.081-2.009 4.409-5.351 4.409-.145 2.96-3.308 5.529-6.891 4.849-1.005 2.366-3.955 3.138-5.969 1.159-2.009-1.98-1.343-5.703 2.202-6.375-.145-3.631 3.389-5.881 8.436-5.64 1.434-1.777 2.593-2.531 4.742-2.323l.02-1.033c-2.014-.271-4.284-2.179-4.452-4.23-4.298.342-7.24-2.121-7.094-5.984-2.762-1.294-2.265-4.129-1.371-5.205 1.54-1.859 3.693-1.71 5.433-.208 4.911-1.878 8.865 1.999 8.865 6.234 0 0 2.295-.044 3.584 1.299 1.705 1.782 1.705 3.332 2.11 5.06.382 1.632 1.203 3.801 3.207 5.365 3.544 2.763 9.036 2.014 9.596-3.814 4.717.419 7.818-3.284 6.263-7.813 3.303-2.357 2.646-7.215-.459-9.094a5.798 5.798 0 0 0-8.46 2.41c-4.834-1.111-8.774 3.709-6.519 8.422z"/><path d="M72.251 74.727c.425-1.7-1.816-1.952-2.125-.386-.328 1.676-2.366 4.535-4.297 6.326l.69.744c2.535-1.894 5.187-4.515 5.732-6.684z"/><path d="M83.507 46.646a1.425 1.425 0 0 0 0-2.848c-.787 0-1.419.642-1.419 1.424 0 .787.632 1.424 1.419 1.424z"/><path d="M104.475 47.945a1.689 1.689 0 0 1 3.377 0 1.69 1.69 0 0 1-1.688 1.695c-.93 0-1.689-.758-1.689-1.695z"/><path d="M101.799 78.324c-10.99-.844-21.932-.154-21.932-.154l.771-2.014c10.508-.763 21.316 0 21.316 0l-.155 2.168z"/><path d="M35.386 85.974s.623.832 1.594 1.865c.329.464.69.796 1.148 1.227 2.015 1.965 4.979 3.438 8.036 4.027.869.166 1.642.295 2.502.295 1.304 0 2.505-.7 3.273-1.387l-1.197-1.396c-.386.115-1.188.115-1.719.115-4.433 0-10.058-2.901-11.353-6.263-.131-.328-.285-.511-.154-.821.125-.309.29-.96.381-1.559.261.299.796.748 1.477 1.187 1.652 1.058 4.791 2.521 5.404 2.913a19.865 19.865 0 0 0 3.718-1.483c.922-.478 2.183-.908 3.641-.908 3.24 0 6.963 1.844 10.46 3.568l2.39-.937c-3.105-2.187-9.855-5.244-13.612-5.244-2.212 0-4.294 1.623-5.775 1.623-1.821 0-7.036-2.545-7.036-4.665 0-1.632 3.375-2.56 8.802-3.227a60.092 60.092 0 0 0-2.66 4.303l1.381.768c8.499-12.329 17.336-20.334 24.773-25.207 2.704-1.773 3.318-2.81 4.259-4.747 2.304-4.713 4.477-8.34 8.258-8.34 1.762 0 3.206.995 4.197 2.222l2.733.821-2.768 1.878 2.831 1.13c-3.695 1.038-8.741 4.636-10.788 9.914-3.936.208-5.834 3.4-7.118 6.075-.87 1.802-2.25 2.521-4.264 3.888L52.105 78.846l2.216.309 14.868-9.977c2.937-1.979 4.327-3.438 5.033-4.849 1.376-2.762 2.864-4.814 5.781-4.814 1.434 0 2.964.613 4.191 1.777l2.612.85-2.849 1.743 2.39 1.474c-6.828 2.14-11.054 7.036-13.507 16.394l1.806.406c.903-3.095 1.801-5.939 3.399-8.451 3.95-.043 7.955-.188 11.88-.188 10.479 0 19.18.444 23.874 1.83l-1.66-2.888c-5.021-.86-12.309-1.299-22.213-1.299-3.317 0-6.684.12-10.025.159 2.159-2.284 5.259-4.211 10.04-5.693l-3.39-1.869 3.766-2.096-5.133-1.913c-.898-.806-2.014-1.545-3.418-1.903 1.646-5.056 7.243-8.011 12.613-10.049l-3.761-1.541 3.79-2.076-5.838-1.865c-1.526-1.796-2.989-2.613-5.24-2.613-5.418 0-7.697 4.708-9.841 8.881-1.135 2.202-1.845 3.129-3.767 4.385-4.168 2.728-9.475 6.9-14.544 12.246-2.647-1.911-8.061-7.505-9.523-10.556-.58.719-1.154 2.285-1.154 2.285.556.583 6.925 7.03 9.295 9.763-.179.198-.356.396-.535.599-2.526.502-9.083 1.135-11.315.831l-1.255 2.227c1.665-.164 8.185-.933 10.889-1.092a78.5 78.5 0 0 0-2.41 3.081c-8.378.956-13.98 2.675-13.98 5.776 0 .512.207 1.091.207 1.636 0 1.299-.488 1.778-1.41 2.357-.599.382-.638.643-.381 1 1.39 2.246-2.927 3.361.081 7.379l2.55.154c-.001.001-2.488-1.446-.851-4.682z"/><path d="M32.081 41.366l-.83.85c1.193 1.705 6.476 6.438 9.155 8.196l.985-1.222c-1.757-2.067-6.751-6.524-9.31-7.824z"/><path d="M28.435 65.223l.782.854c2.014-.975 5.799-3.776 7.847-5.876l-.564-.836c-2.406 1.005-6.124 3.757-8.065 5.858z"/><path d="M109.705 97.916H38.518a2.925 2.925 0 0 0-2.925 2.93l.245 27.959s-15.34-27.707-16.14-29.121c-.751-1.33-2.366-2.555-4.601-2.555H9.243a2.93 2.93 0 0 0-2.93 2.932l.003 41.002a2.93 2.93 0 0 0 2.928 2.932h3.755a2.933 2.933 0 0 0 2.926-2.939l-.236-28.742S31.177 140.298 31.84 141.4c.893 1.49 2.405 2.596 4.597 2.596h5.378a2.929 2.929 0 0 0 2.927-2.932l-.002-36.199 64.969.002a1.998 1.998 0 0 0 2.004-1.996v-2.957a2.004 2.004 0 0 0-2.008-1.998z"/><path d="M81.824 126.57c0-8.789-5.203-17.566-17.026-17.566-10.931 0-17.062 8.555-17.062 17.568 0 9.605 6.567 18.064 17.133 18.064 7.232 0 14.361-3.811 15.708-10.07.182-.844-.387-1.951-1.577-1.955h-5.167c-.938 0-1.705.449-2.167 1.127-1.478 2.168-3.645 3.322-6.848 3.322-4.526 0-7.664-3.566-7.9-7.521h21.977c2.024 0 2.929-1.098 2.929-2.969zm-24.838-3.756c.353-3.885 3.776-6.756 7.812-6.756 4.035 0 7.518 2.871 7.871 6.756H56.986z"/><path d="M98.184 115.717c3.096 0 5.41 1.123 6.244 3.062.4.932 1.176 1.111 2.242 1.111h4.256c.703 0 1.512-.605 1.512-1.525 0-4.947-5.9-9.365-14.26-9.365-8.643 0-14.32 4.117-14.32 10.678 0 5.018 3.966 8.004 8.841 9.279 2.222.58 6.016 1.518 7.863 2.004 1.992.521 3.773 1.131 3.773 2.836 0 2.693-2.838 3.609-5.938 3.609-2.937 0-5.862-1.311-6.701-3.406-.485-1.213-1.336-1.389-2.626-1.389h-4.329c-.755 0-1.624.648-1.624 1.633v.559c0 4.789 6.425 9.805 15.288 9.805 6.285 0 15.041-2.613 15.041-11.041 0-4.881-3.266-8.26-8.58-9.611-2.078-.527-7.074-1.797-8.161-2.078-1.937-.502-3.745-1.133-3.745-2.793.001-2.515 2.325-3.368 5.224-3.368z"/><path d="M145.104 100.117a2.661 2.661 0 0 0-2.66-2.664l-3.939-.002a2.665 2.665 0 0 0-2.66 2.672l.002 41.205a2.66 2.66 0 0 0 2.66 2.666h3.939a2.664 2.664 0 0 0 2.658-2.67v-41.207z"/><path d="M150.125 101.213v1.959a1.47 1.47 0 0 0 1.475 1.465h27.182c1.238 0 2.244-1 2.244-2.24v-3.318c0-1.238-1.018-2.361-2.25-2.24 0 0-26.273 2.578-27.121 2.674-.979.108-1.53.889-1.53 1.7z"/><path d="M128.121 143.996c-6.762 0-11.018-5.127-11.018-10.836l-.006-16.486h-1.936a1.864 1.864 0 0 1-1.867-1.865v-2.76c0-1.031.84-1.859 1.869-1.859l1.934.002-.004-10.137a2.593 2.593 0 0 1 2.594-2.598h3.842a2.602 2.602 0 0 1 2.594 2.605l.002 10.129h5.99c1.033 0 1.873.83 1.873 1.861v2.76a1.862 1.862 0 0 1-1.867 1.861h-5.996l.004 15.25c0 2.994 1.814 5.037 5.059 5.037l.545-.004c1.119 0 2.029.902 2.029 2.021v2.996a2.02 2.02 0 0 1-2.027 2.021h-3.614v.002z"/><path d="M181.967 126.57c0-8.789-5.203-17.566-17.027-17.566-10.93 0-17.061 8.555-17.061 17.568 0 9.605 6.568 18.064 17.133 18.064 7.232 0 14.361-3.811 15.709-10.07.182-.844-.387-1.951-1.576-1.955h-5.168c-.938 0-1.705.449-2.168 1.127-1.477 2.168-3.645 3.322-6.848 3.322-4.525 0-7.662-3.566-7.9-7.521h21.979c2.022 0 2.927-1.098 2.927-2.969zm-24.838-3.756c.352-3.885 3.775-6.756 7.811-6.756 4.037 0 7.52 2.871 7.873 6.756h-15.684z"/></svg></div>
+    <div class="nav-links">
+        <a href="#" onclick="scrollToZone(0);return false;">Start</a>
+        <a href="#" onclick="scrollToZone(5);return false;">Experience</a>
+        <a href="#" onclick="scrollToZone(10);return false;">Contact</a>
+    </div>
+</nav>
+
+<!-- Zone 0: Hero -->
+<div class="zone zone-hero active" data-zone="0">
+    <div class="hero-label">Graphic Producer · NBS Lisbon</div>
+    <h1 class="hero-name">JAN<br><span class="outline">LÖNNQVIST</span></h1>
+    <p class="hero-role">10+ years of <strong>content production, brand adaptation, and creative operations</strong> across global markets. From localizing campaigns across 40+ countries to managing multi-format production pipelines — built for the pace and precision of enterprise content delivery.</p>
+</div>
+
+<!-- Zone 1: GLS Group -->
+<div class="zone zone-side left" data-zone="1">
+    <div class="zone-label blue">Current Role</div>
+    <div class="zone-period">2024 — Present</div>
+    <h2 class="zone-title">GLS Group</h2>
+    <p class="zone-text">Group Graphic Designer managing <span class="hl">creative production across 40+ countries</span>. Adapting global campaigns to local market needs — exactly the content localization pipeline this role demands. Building brand-consistent assets at scale while maintaining quality across every touchpoint.</p>
+    <div class="zone-tags">
+        <span class="tag blue">40+ Countries</span>
+        <span class="tag blue">Content Adaptation</span>
+        <span class="tag">Brand Systems</span>
+        <span class="tag">Localization</span>
+    </div>
+</div>
+
+<!-- Zone 2: DHL / Freelance -->
+<div class="zone zone-side right" data-zone="2">
+    <div class="zone-label light">Freelance</div>
+    <div class="zone-period">Feb 2024 — Aug 2024</div>
+    <h2 class="zone-title">DHL Campaign<br>Delivery</h2>
+    <p class="zone-text">Senior Graphic Designer for an agency. Campaign production spanning <span class="hl">12+ markets and 26 locations</span>. Managed multi-market localization pipelines, adapting global content to local formats and contexts. Launch campaign hit <span class="hl">20% of targeted leads</span> in month one.</p>
+    <div class="zone-tags">
+        <span class="tag light">12+ Markets</span>
+        <span class="tag light">26 Locations</span>
+        <span class="tag">Multi-Format</span>
+    </div>
+</div>
+
+<!-- Zone 3: Rituals -->
+<div class="zone zone-side left" data-zone="3">
+    <div class="zone-label blue">Full-time</div>
+    <div class="zone-period">Sep 2022 — Feb 2024</div>
+    <h2 class="zone-title">Rituals</h2>
+    <p class="zone-text">Visual Specialist — <span class="hl">campaign design, packaging, and point-of-sale visuals</span> across retail. Key projects: Hammam and Legend of the Dragon seasonal campaigns. Multi-touchpoint creative delivery from concept through final production — retouching, format adaptation, and QA across all publishing channels.</p>
+    <div class="zone-tags">
+        <span class="tag blue">Packaging</span>
+        <span class="tag blue">Campaigns</span>
+        <span class="tag">Retouching</span>
+        <span class="tag">POS Design</span>
+    </div>
+</div>
+
+<!-- Zone 4: HelloFresh -->
+<div class="zone zone-side right" data-zone="4">
+    <div class="zone-label light">Contract</div>
+    <div class="zone-period">Apr 2022 — Sep 2022</div>
+    <h2 class="zone-title">HelloFresh</h2>
+    <p class="zone-text">Creative / DTP — <span class="hl">led a team of three</span> managing production across <span class="hl">Benelux and France</span>. Resource allocation, quality control, and cross-market delivery. Hands-on production while overseeing team output — the collaborative, cross-functional workflow that IMS production demands.</p>
+    <div class="zone-tags">
+        <span class="tag light">Team Lead</span>
+        <span class="tag light">Cross-Market</span>
+        <span class="tag">Production Pipeline</span>
+    </div>
+</div>
+
+<!-- Zone 5: IKEA -->
+<div class="zone zone-side left" data-zone="5">
+    <div class="zone-label blue">Contract</div>
+    <div class="zone-period">Oct 2019 — Sep 2020</div>
+    <h2 class="zone-title">IKEA Group</h2>
+    <p class="zone-text">Graphic Artist — campaign production and brand execution. Led the <span class="hl">Luonnollisesti arvokasta</span> sustainability initiative including photography. Translating global brand guidelines into locally impactful creative — the exact content adaptation challenge at the core of this Nestlé role.</p>
+    <div class="zone-tags">
+        <span class="tag blue">Global Brand</span>
+        <span class="tag blue">Photography</span>
+        <span class="tag">Brand Guidelines</span>
+    </div>
+</div>
+
+<!-- Zone 6: Valve -->
+<div class="zone zone-side right" data-zone="6">
+    <div class="zone-label light">Freelance</div>
+    <div class="zone-period">Mar 2019 — Sep 2019</div>
+    <h2 class="zone-title">Valve Helsinki</h2>
+    <p class="zone-text"><span class="hl">Art Director</span> — creative direction and production at a Helsinki agency. Concept development, visual storytelling, and production-ready delivery. Balancing creative ambition with deadlines and technical constraints across multiple client accounts.</p>
+    <div class="zone-tags">
+        <span class="tag light">Art Direction</span>
+        <span class="tag light">Creative Direction</span>
+        <span class="tag">Agency</span>
+    </div>
+</div>
+
+<!-- Zone 7: Helsinki Agencies -->
+<div class="zone zone-side left" data-zone="7">
+    <div class="zone-label grad">Production Roots</div>
+    <div class="zone-period">2013 — 2019</div>
+    <h2 class="zone-title">Helsinki<br>Agencies</h2>
+    <p class="zone-text">Five years across <span class="hl">Planex, Pixmill, Cocomms, Lönnberg, and Multiprint</span>. Brand identities, campaigns, corporate comms. Deep expertise in <span class="hl">production pipelines, prepress, and color management</span> — the technical precision that makes global content production reliable at scale.</p>
+    <div class="zone-tags">
+        <span class="tag blue">Prepress</span>
+        <span class="tag light">Production</span>
+        <span class="tag">Color Management</span>
+        <span class="tag">DTP</span>
+    </div>
+</div>
+
+<!-- Zone 8: Capabilities -->
+<div class="zone zone-side right" data-zone="8">
+    <div class="zone-label blue">Tools + Skills</div>
+    <h2 class="zone-title">What I<br>Deliver</h2>
+    <p class="zone-text">Advanced <span class="hl">Adobe Creative Suite</span> — Photoshop, InDesign, Illustrator, After Effects, Premiere Pro. <span class="hl">Video editing with motion and transition effects</span>. Content retouching, format adaptation, and QA to brand standards. Experienced with 3D design tools. Fluent in English with strong cross-functional collaboration skills.</p>
+    <div class="zone-tags">
+        <span class="tag blue">Photoshop</span>
+        <span class="tag light">After Effects</span>
+        <span class="tag blue">InDesign</span>
+        <span class="tag light">Premiere Pro</span>
+        <span class="tag">Illustrator</span>
+        <span class="tag">Video Editing</span>
+    </div>
+</div>
+
+<!-- Zone 9: Why Nestlé -->
+<div class="zone zone-side left" data-zone="9">
+    <div class="zone-label grad">Why Nestlé</div>
+    <h2 class="zone-title">Global Content<br>At Scale</h2>
+    <p class="zone-text">Nestlé's IMS team is the engine behind <span class="hl">global content adaptation for the world's largest food company</span> — and that's the exact kind of production challenge I thrive on. A decade of adapting campaigns across 40+ markets, managing localization pipelines, and ensuring brand consistency at speed. I don't just produce content — I <span class="hl">build the workflows that make global production systematic and reliable</span>.</p>
+</div>
+
+<!-- Zone 10: CTA -->
+<div class="zone zone-cta" data-zone="10">
+    <h2 class="cta-title">Let's Build<br><span class="grad">What's Next</span></h2>
+    <p class="cta-text">Ready to bring production expertise, multi-market experience, and creative craft to Nestlé's global content operations in Lisbon.</p>
+    <div class="cta-buttons">
+        <a href="https://definitelynotjan.github.io/Portfolio/" target="_blank" class="btn btn-primary">View Portfolio</a>
+        <a href="mailto:jan.lonnqvist@windowslive.com" class="btn btn-secondary">Get in Touch</a>
+    </div>
+</div>
+
+<div class="zone-marker"><span class="num">01</span><span id="zoneLabel">START</span></div>
+<div class="scroll-hint" id="scrollHint">Scroll<div class="scroll-line"></div></div>
+
+<div id="scroll-spacer"></div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+
+const isMobile = /Mobi|Android/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+// ── CURSOR ──
+const cursorEl = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursorDot');
+let mouseX = innerWidth / 2, mouseY = innerHeight / 2;
+let cursorX = mouseX, cursorY = mouseY;
+
+document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+document.querySelectorAll('a, .btn').forEach(el => {
+    el.addEventListener('mouseenter', () => cursorEl.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cursorEl.classList.remove('hover'));
+});
+
+// ── LOADER ──
+setTimeout(() => document.getElementById('loader').classList.add('done'), 2200);
+
+// ── DATA SPARKLES ──
+const sparkleContainer = document.getElementById('sparkle-container');
+const sparkleEls = [];
+for (let i = 0; i < 30; i++) {
+    const s = document.createElement('div');
+    s.className = 'data-sparkle';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    sparkleContainer.appendChild(s);
+    sparkleEls.push(s);
+}
+setInterval(() => {
+    const count = 1 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < count; i++) {
+        const s = sparkleEls[Math.floor(Math.random() * sparkleEls.length)];
+        s.classList.add('on');
+        setTimeout(() => s.classList.remove('on'), 60 + Math.random() * 100);
+    }
+}, 300 + Math.random() * 500);
+
+// ── THREE.JS ──
+const canvas = document.getElementById('webgl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0xffffff);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0xffffff, 0.008);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 0, 18);
+
+// Post-processing
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(
+    new THREE.Vector2(innerWidth, innerHeight),
+    0.15, 0.2, 0.9
+);
+composer.addPass(bloomPass);
+
+// ── ENVIRONMENT MAP ──
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+const envGeo = new THREE.IcosahedronGeometry(100, 4);
+const envMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: {},
+    vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+            vWorldPos = position;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+    `,
+    fragmentShader: `
+        varying vec3 vWorldPos;
+        void main() {
+            vec3 dir = normalize(vWorldPos);
+            float t = dir.y * 0.5 + 0.5;
+            vec3 col = mix(vec3(0.85, 0.88, 0.92), vec3(1.0, 1.0, 1.0), t);
+            float s1 = smoothstep(0.85, 1.0, dot(dir, normalize(vec3(1.0, 0.8, -0.5))));
+            float s2 = smoothstep(0.88, 1.0, dot(dir, normalize(vec3(-0.8, 0.3, 0.7))));
+            float s3 = smoothstep(0.9, 1.0, dot(dir, normalize(vec3(0.2, -0.9, 0.3))));
+            col += vec3(0.0, 0.33, 0.58) * s1 * 0.15;
+            col += vec3(0.0, 0.45, 0.78) * s2 * 0.1;
+            col += vec3(1.0, 1.0, 1.0) * s3 * 0.2;
+            gl_FragColor = vec4(col, 1.0);
+        }
+    `
+});
+envScene.add(new THREE.Mesh(envGeo, envMat));
+const envMap = pmremGenerator.fromScene(envScene, 0.04).texture;
+scene.environment = envMap;
+
+// ── NESTLÉ LOGO (3D) ──
+const svgLoader = new SVGLoader();
+
+// Fetch the Nestlé logo SVG and filter only blue paths
+const nestleSvgUrl = '/Users/janlonnqvist/Kis/santander-app/nestle-logo-clean.svg';
+// Inline the SVG for portability
+const nestleSvg = document.querySelector('.nav-logo svg').outerHTML.replace('fill="#005695"', '');
+// Parse the nav SVG which already has all the blue paths
+const svgData = svgLoader.parse(nestleSvg);
+
+const extrudeSettings = {
+    depth: 8,
+    bevelEnabled: true,
+    bevelThickness: 1.2,
+    bevelSize: 0.8,
+    bevelSegments: 3,
+    curveSegments: 8,
+};
+
+const logoMat = new THREE.MeshPhysicalMaterial({
+    color: 0x005695,
+    emissive: 0x001a33,
+    emissiveIntensity: 0.15,
+    metalness: 0.3,
+    roughness: 0.25,
+    envMap: envMap,
+    envMapIntensity: 0.8,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08,
+    side: THREE.DoubleSide,
+});
+
+// Build logo as a Group
+const logoInner = new THREE.Group();
+svgData.paths.forEach(path => {
+    SVGLoader.createShapes(path).forEach(shape => {
+        const geo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+        geo.computeVertexNormals();
+        logoInner.add(new THREE.Mesh(geo, logoMat));
+    });
+});
+
+// Center the inner group
+const logoBox = new THREE.Box3().setFromObject(logoInner);
+const logoCenter = logoBox.getCenter(new THREE.Vector3());
+const logoSize = logoBox.getSize(new THREE.Vector3());
+logoInner.position.set(-logoCenter.x, -logoCenter.y, -logoCenter.z);
+
+// Wrap in pivot for scaling + SVG Y-flip
+const logoMesh = new THREE.Group();
+logoMesh.add(logoInner);
+const sc = 12 / Math.max(logoSize.x, logoSize.y);
+logoMesh.scale.set(sc, -sc, sc);
+scene.add(logoMesh);
+
+// ── FLOATING PARTICLES ──
+const particleCount = 150;
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(particleCount * 3);
+const pBasePos = [];
+
+for (let i = 0; i < particleCount; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const r = 6 + Math.random() * 18;
+    pPos[i*3] = r * Math.sin(phi) * Math.cos(theta);
+    pPos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    pPos[i*3+2] = r * Math.cos(phi);
+    pBasePos.push({ x: pPos[i*3], y: pPos[i*3+1], z: pPos[i*3+2] });
+}
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+
+const pCanvas = document.createElement('canvas');
+pCanvas.width = 32; pCanvas.height = 32;
+const pCtx = pCanvas.getContext('2d');
+const pGrad = pCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+pGrad.addColorStop(0, 'rgba(255,255,255,1)');
+pGrad.addColorStop(0.4, 'rgba(255,255,255,0.4)');
+pGrad.addColorStop(1, 'rgba(255,255,255,0)');
+pCtx.fillStyle = pGrad;
+pCtx.fillRect(0, 0, 32, 32);
+
+const pMat = new THREE.PointsMaterial({
+    size: 0.1, map: new THREE.CanvasTexture(pCanvas), color: 0x005695,
+    transparent: true, opacity: 0.3,
+    blending: THREE.NormalBlending, depthWrite: false, sizeAttenuation: true
+});
+scene.add(new THREE.Points(pGeo, pMat));
+
+// ── GRID FLOOR ──
+const gridHelper = new THREE.GridHelper(60, 40, 0xe0e8f0, 0xf0f4f8);
+gridHelper.position.y = -8;
+gridHelper.material.transparent = true;
+gridHelper.material.opacity = 0.5;
+scene.add(gridHelper);
+
+// ── LIGHTING ──
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+keyLight.position.set(8, 15, 10);
+scene.add(keyLight);
+
+const blueLight = new THREE.PointLight(0x005695, 1.0, 40);
+blueLight.position.set(-8, 5, 8);
+scene.add(blueLight);
+
+const accentLight = new THREE.PointLight(0x0072c6, 0.6, 40);
+accentLight.position.set(8, -5, -6);
+scene.add(accentLight);
+
+const rimLight = new THREE.DirectionalLight(0xffffff, 0.5);
+rimLight.position.set(-5, -3, -10);
+scene.add(rimLight);
+
+const flashLight = new THREE.PointLight(0xffffff, 0, 50);
+flashLight.position.set(0, 8, 12);
+scene.add(flashLight);
+
+// ── SCROLL ──
+let scroll = 0, targetScroll = 0;
+const scrollHeight = document.getElementById('scroll-spacer').offsetHeight - innerHeight;
+
+const zones = document.querySelectorAll('.zone');
+const zoneLabel = document.getElementById('zoneLabel');
+const scrollHint = document.getElementById('scrollHint');
+const progressBar = document.getElementById('progressBar');
+
+const zoneNames = ['START', 'GLS GROUP', 'DHL', 'RITUALS', 'HELLOFRESH', 'IKEA', 'VALVE', 'HELSINKI', 'TOOLS', 'WHY NESTLÉ', 'CONNECT'];
+const zoneThresholds = [0, 0.07, 0.15, 0.24, 0.33, 0.42, 0.51, 0.60, 0.69, 0.79, 0.90];
+
+let currentZone = 0;
+
+window.addEventListener('scroll', () => {
+    targetScroll = scrollY / scrollHeight;
+}, { passive: true });
+
+window.scrollToZone = function(index) {
+    window.scrollTo({ top: zoneThresholds[index] * scrollHeight, behavior: 'smooth' });
+};
+
+// ── ANIMATION ──
+let prevTime = performance.now() / 1000;
+let elapsed = 0;
+let flashCooldown = 0;
+
+function animate() {
+    requestAnimationFrame(animate);
+    const now = performance.now() / 1000;
+    const dt = now - prevTime;
+    prevTime = now;
+    elapsed += dt;
+    const time = elapsed;
+
+    scroll += (targetScroll - scroll) * 0.06;
+
+    // Cursor
+    if (!isMobile) {
+        cursorX += (mouseX - cursorX) * 0.1;
+        cursorY += (mouseY - cursorY) * 0.1;
+        cursorEl.style.left = cursorX + 'px';
+        cursorEl.style.top = cursorY + 'px';
+        cursorDot.style.left = mouseX + 'px';
+        cursorDot.style.top = mouseY + 'px';
+    }
+
+    progressBar.style.width = (scroll * 100) + '%';
+
+    // Zones
+    let newZone = 0;
+    for (let i = zoneThresholds.length - 1; i >= 0; i--) {
+        if (scroll >= zoneThresholds[i] - 0.03) { newZone = i; break; }
+    }
+    if (newZone !== currentZone) {
+        currentZone = newZone;
+        zoneLabel.textContent = zoneNames[currentZone];
+    }
+    zones.forEach((zone, i) => zone.classList.toggle('active', i === currentZone));
+    scrollHint.classList.toggle('hidden', scroll > 0.03);
+    document.querySelector('.zone-marker .num').textContent = String(currentZone + 1).padStart(2, '0');
+
+    // Logo rotation + float
+    logoMesh.rotation.y = time * 0.12 + scroll * Math.PI * 2;
+    logoMesh.rotation.x = Math.sin(time * 0.1) * 0.06 + scroll * 0.3;
+    logoMesh.rotation.z = Math.cos(time * 0.07) * 0.03;
+    logoMesh.position.y = Math.sin(time * 0.35) * 0.2;
+    logoMesh.position.x = Math.sin(time * 0.12) * 0.15;
+
+    // Emissive pulse
+    logoMat.emissiveIntensity = 0.15 + Math.sin(time * 0.8) * 0.05;
+
+    // Grid
+    gridHelper.position.z = scroll * -10;
+
+    // Particles
+    const pArr = pGeo.attributes.position.array;
+    for (let i = 0; i < particleCount; i++) {
+        const idx = i*3, bp = pBasePos[i];
+        pArr[idx] = bp.x + Math.sin(time*0.2+i*0.5)*0.5;
+        pArr[idx+1] = bp.y + Math.cos(time*0.15+i*0.3)*0.4;
+        pArr[idx+2] = bp.z + Math.sin(time*0.1+i*0.2)*0.3;
+    }
+    pGeo.attributes.position.needsUpdate = true;
+
+    // Flash light
+    flashCooldown -= dt;
+    if (flashCooldown <= 0 && Math.random() < 0.02) {
+        flashLight.intensity = 1.5 + Math.random() * 1;
+        const angle = Math.random() * Math.PI * 2;
+        flashLight.position.set(Math.cos(angle)*12, 5+Math.random()*6, Math.sin(angle)*12);
+        flashCooldown = 0.4 + Math.random() * 0.8;
+    }
+    flashLight.intensity *= 0.9;
+
+    blueLight.intensity = 1.0 + Math.sin(time * 0.5) * 0.2;
+    accentLight.intensity = 0.6 + Math.cos(time * 0.4) * 0.1;
+
+    // Camera — cinematic orbit with visible motion
+    const mx = (mouseX / innerWidth - 0.5) * 2;
+    const my = (mouseY / innerHeight - 0.5) * -2;
+
+    const camAngle = scroll * Math.PI * 4;
+    const camRadius = 14 + Math.sin(scroll * Math.PI * 3) * 4;
+    const camHeight = Math.sin(scroll * Math.PI * 2.5) * 6
+                    + Math.cos(scroll * Math.PI * 4) * 3;
+
+    camera.position.x = Math.sin(camAngle) * camRadius + mx * 1.5;
+    camera.position.y = camHeight + my * 1.0;
+    camera.position.z = Math.cos(camAngle) * camRadius;
+
+    // Offset lookAt so the logo drifts across the frame
+    const lookOffX = Math.sin(scroll * Math.PI * 3) * 5;
+    const lookOffY = Math.cos(scroll * Math.PI * 2) * 3;
+    camera.lookAt(
+        logoMesh.position.x + lookOffX,
+        logoMesh.position.y + lookOffY,
+        logoMesh.position.z
+    );
+    camera.rotateZ(Math.sin(scroll * Math.PI * 2.5) * 0.04);
+
+    composer.render();
+}
+
+animate();
+
+window.addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+    composer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
